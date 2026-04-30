@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TradeIQ Sidebar</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="logo">Trade<span>IQ</span> <span class="ai-badge">VISION + AI</span></div>
+        <div id="ai-status" title="AI Model Status" style="width: 8px; height: 8px; border-radius: 50%; background: var(--text-secondary);"></div>
+    </header>
+
+    <nav>
+        <button id="nav-log" class="active">Log</button>
+        <button id="nav-history">History</button>
+        <button id="nav-insights">Insights</button>
+        <button id="nav-knowledge">Knowledge</button>
+    </nav>
+
+    <main>
+        <!-- Screen 1: Log Trade -->
+        <section id="screen-log" class="screen active">
+            <!-- Vision Loading Section -->
+            <div id="vision-loading" class="card" style="display: none; border: 1px solid var(--accent-color); background: rgba(41, 98, 255, 0.05);">
+                <div class="ai-typing" style="text-align: center;">Scanning chart for prices...</div>
+                <progress id="vision-progress" value="0" max="100" style="width: 100%; margin-top: 8px;"></progress>
+            </div>
+
+            <!-- Screenshot Preview Section -->
+            <div id="ss-preview-card" class="card" style="padding: 8px; position: relative;">
+                <div class="section-title" style="margin: 8px;">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                    Live Chart Capture
+                </div>
+                <img id="ss-preview-img" style="width: 100%; border-radius: 8px; background: var(--bg-primary); min-height: 100px; object-fit: cover;">
+                <button id="btn-recapture" class="btn btn-outline" style="font-size: 0.7rem; padding: 4px; width: auto; position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.5);">Re-capture</button>
+            </div>
+
+            <!-- AI Checklist Section -->
+            <div id="ai-checklist-card" class="card checklist-container">
+                <div class="section-title">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.5"></path><polyline points="9 11 12 14 22 4"></polyline></svg>
+                    AI Personalized Checklist
+                </div>
+                <div id="active-checklist">
+                    <!-- Populated by JS -->
+                    <p style="font-size: 0.8rem; color: var(--text-secondary);">Complete your first trade to generate a personalized checklist.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">Trade Details</div>
+                <form id="trade-form">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Asset</label>
+                            <input type="text" id="asset" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>Session</label>
+                            <input type="text" id="session" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Entry Price</label>
+                            <input type="number" id="entryPrice" step="any" readonly placeholder="Auto-captured...">
+                        </div>
+                        <div class="form-group">
+                            <label>Strategy</label>
+                            <select id="strategy">
+                                <option>Breakout</option>
+                                <option>Trend Follow</option>
+                                <option>Support/Resistance</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Take Profit</label>
+                            <input type="number" id="takeProfit" step="any" readonly placeholder="Auto-captured...">
+                        </div>
+                        <div class="form-group">
+                            <label>Stop Loss</label>
+                            <input type="number" id="stopLoss" step="any" readonly placeholder="Auto-captured...">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Rules Followed</label>
+                        <div id="rules-container">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Confirm Trade</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Screen 2: Warnings -->
+        <section id="screen-warnings" class="screen">
+            <div class="section-title" style="color: var(--warning); font-weight: bold;">Pattern Detected</div>
+            <div id="warnings-list">
+                <!-- Warning cards go here -->
+            </div>
+            <div style="display: flex; gap: 12px; margin-top: 20px;">
+                <button id="btn-back" class="btn btn-outline" onclick="window.handleWarningBack()">Go Back</button>
+                <button id="btn-proceed" class="btn btn-primary" style="background: var(--warning);" onclick="window.handleWarningProceed()">Proceed Anyway</button>
+            </div>
+        </section>
+
+        <!-- Screen 3: History -->
+        <section id="screen-history" class="screen">
+            <div class="section-title">Trade History</div>
+            <div id="history-list">
+                <!-- History items go here -->
+            </div>
+            <div id="history-action-bar" style="margin-top: 20px; display: none; text-align: center;">
+                <button id="btn-generate-knowledge" class="btn btn-primary" style="width: 100%;">Generate Personalized Growth (Max 3)</button>
+            </div>
+        </section>
+
+        <!-- Screen 4: Insights -->
+        <section id="screen-insights" class="screen">
+            <div class="section-title">Performance Metrics</div>
+            <div class="card stats-grid">
+                <div class="stat-box">
+                    <div class="stat-value" id="stat-winrate">0%</div>
+                    <div class="stat-label">Win Rate</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="stat-trades">0</div>
+                    <div class="stat-label">Total Trades</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="stat-profit" style="color: var(--success);">+$0</div>
+                    <div class="stat-label">Net Pips/Result</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="stat-streak">0</div>
+                    <div class="stat-label">Current Streak</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">Behavioral Insights</div>
+                <div id="insights-content" style="font-size: 0.9rem; line-height: 1.5;">
+                    Add more trades to see behavioral analysis.
+                </div>
+            </div>
+        </section>
+
+        <!-- Screen 5: Knowledge -->
+        <section id="screen-knowledge" class="screen">
+            <div class="section-title">Personalized Growth</div>
+            
+            <div class="card" style="background: linear-gradient(135deg, rgba(41, 98, 255, 0.1), rgba(0,0,0,0));">
+                <div class="section-title"><span class="ai-badge">AI OPPORTUNITY</span></div>
+                <div id="knowledge-trade-rec" style="font-size: 0.9rem; line-height: 1.4; margin-bottom: 12px;">
+                    Analyze your history to find new opportunities...
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">Personalized Education</div>
+                <div id="knowledge-edu-list" style="display: flex; flex-direction: column; gap: 12px;">
+                    <!-- Educational items go here -->
+                    <p style="font-size: 0.8rem; color: var(--text-secondary);">Your custom library is being built based on your trading patterns...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modal for Trade Outcome/Analysis -->
+        <div id="outcome-modal" class="screen" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; padding: 20px;">
+            <div class="card" style="margin-top: 50px;">
+                <div class="section-title">Close Trade</div>
+                <h2 id="modal-trade-title">GBPUSD - London Open</h2>
+                <div style="margin: 20px 0; display: flex; gap: 12px;">
+                    <button class="btn btn-primary outcome-btn" data-outcome="win" style="background: var(--success);">WIN</button>
+                    <button class="btn btn-primary outcome-btn" data-outcome="loss" style="background: var(--error);">LOSS</button>
+                </div>
+                
+                <div id="ai-loading" style="display: none; text-align: center; padding: 20px;">
+                    <div class="ai-typing">AI Model analyzing your mistake...</div>
+                    <progress id="ai-progress" value="0" max="100" style="width: 100%; margin-top: 10px;"></progress>
+                </div>
+
+                <!-- Trade Log Display (NEW) -->
+                <div id="trade-log-display" style="margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                    <div id="trade-log-content" style="font-size: 0.8rem; margin-bottom: 10px; color: var(--text-secondary);"></div>
+                    <img id="trade-log-ss" style="width: 100%; border-radius: 4px; border: 1px solid var(--border-color);">
+                </div>
+
+                <div id="ai-result-display" style="display: none; margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                    <div class="section-title"><span class="ai-badge">AI ANALYSIS</span></div>
+                    <p id="ai-analysis-text" style="margin-bottom: 16px; font-size: 0.9rem; line-height: 1.4; color: #fff;"></p>
+                    <div class="section-title">New Checklist Items</div>
+                    <ul id="ai-checklist-preview" style="font-size: 0.85rem; padding-left: 20px; color: var(--text-secondary);">
+                    </ul>
+                </div>
+
+                <button id="btn-close-modal" class="btn btn-outline" style="margin-top: 20px;">Close</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="tesseract.min.js"></script>
+    <script type="module" src="sidebar.js"></script>
+</body>
+</html>

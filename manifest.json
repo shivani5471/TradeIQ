@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "TradeIQ - AI Trading Journal",
+  "version": "1.0",
+  "description": "Automated trade journaling with local AI analysis and rule-based warnings.",
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "tabs",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "<all_urls>",
+    "https://*.tradingview.com/*",
+    "https://huggingface.co/*",
+    "https://*.hf.co/*"
+  ],
+  "action": {
+    "default_title": "Open TradeIQ Sidebar"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidebar.html"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net; object-src 'self';"
+  }
+}
